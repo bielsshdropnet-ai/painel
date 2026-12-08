@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel DROPNET 5G</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* base da marca (mantém a identidade roxa já usada no app) */
+  --bg-fora: #E3E0F6;
+  --card: #ffffff;
+  --card-branco: #ffffff;
+  --superficie-sutil: #F5F3FC;
+  --roxo: #6C5FE0;
+  --roxo-escuro: #4B3FD6;
+  --roxo-tinta: #241F52;
+  --azul: #2A2BD8;
+  --rosa: #E6398F;
+  --verde: #16A34A;
+  --vermelho: #DC2626;
+  --texto: #221E45;
+  --texto-claro: #6C6790;
+  --borda: #E0DCF5;
+
+  --fonte-titulo: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --fonte-corpo: 'Inter', 'Segoe UI', sans-serif;
+
+  --sombra-card: 0 14px 34px -16px rgba(36, 31, 82, 0.35);
+  --sombra-botao: 0 6px 16px -6px rgba(75, 63, 214, 0.4);
+  --sombra-suave: 0 2px 10px rgba(36, 31, 82, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg-fora); min-height: 100vh; padding: 20px 14px;
+  color: var(--texto); font-family: var(--fonte-corpo); font-size: 14px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 420px; margin: 0 auto; }
+
+.card {
+  background: var(--card); border-radius: 24px; padding: 24px 20px;
+  box-shadow: var(--sombra-card); border: 1px solid rgba(75, 63, 214, 0.06);
+  margin-bottom: 16px;
+}
+
+.topo { text-align: center; margin-bottom: 20px; }
+.topo h1 {
+  font-family: var(--fonte-titulo); font-size: 23px; font-weight: 700; color: var(--roxo-tinta);
+  letter-spacing: -0.2px; line-height: 1.2;
+}
+.pilula {
+  display: inline-block; background: var(--superficie-sutil); color: var(--roxo-escuro);
+  font-family: var(--fonte-titulo); font-size: 12px; font-weight: 600;
+  padding: 6px 16px; border-radius: 999px; margin-top: 10px;
+  border: 1px solid var(--borda);
+}
+
+h3 {
+  font-family: var(--fonte-titulo); font-size: 14px; margin: 20px 0 12px; color: var(--roxo-tinta);
+  font-weight: 600; padding-bottom: 8px; border-bottom: 1px solid var(--borda);
+}
+
+label { font-size: 12.5px; color: var(--texto-claro); font-weight: 500; display: block; margin-bottom: 5px; margin-top: 10px; }
+
+textarea, input, select {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--borda);
+  border-radius: 12px; font-size: 14px; font-family: var(--fonte-corpo);
+  background: var(--superficie-sutil); color: var(--texto);
+  transition: border-color .15s ease, background .15s ease;
+}
+textarea { min-height: 100px; resize: vertical; font-family: 'SFMono-Regular', Consolas, monospace; font-size: 14px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--roxo); background: var(--card-branco); }
+
+.grade-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+
+.btn {
+  border: none; border-radius: 13px; padding: 14px 10px;
+  font-family: var(--fonte-corpo); font-size: 13.5px; font-weight: 600; cursor: pointer; color: white;
+  display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+  transition: transform .08s ease, filter .15s ease;
+}
+.btn:active { transform: scale(0.97); filter: brightness(0.95); }
+.btn-roxo { background: var(--roxo); box-shadow: var(--sombra-botao); }
+.btn-largo { grid-column: span 2; }
+.btn-azul {
+  background: linear-gradient(135deg, var(--roxo-escuro), var(--azul)); color: white;
+  font-size: 15px; padding: 16px; margin-top: 14px; border-radius: 14px; font-weight: 700;
+  box-shadow: var(--sombra-botao);
+}
+.btn-sucesso { background: var(--verde); }
+.btn-perigo { background: var(--vermelho); }
+.btn-neutro { background: var(--superficie-sutil); color: var(--roxo-tinta); border: 1.5px solid var(--borda); }
+
+.aviso {
+  background: #FBF3E4; border: 1px solid #EFDBA8; padding: 11px 13px;
+  border-radius: 12px; margin-bottom: 14px; font-size: 12.5px; color: #7A5B06; line-height: 1.5;
+}
+
+.item-lista {
+  padding: 13px 14px; background: var(--superficie-sutil); border-radius: 14px; margin: 8px 0;
+  border: 1px solid var(--borda);
+  display: flex; align-items: center; gap: 10px;
+}
+.item-lista .info-item { flex: 1; min-width: 0; }
+.item-lista .nome { font-family: var(--fonte-titulo); font-weight: 600; font-size: 14px; }
+.item-lista .sub { font-size: 12px; color: var(--texto-claro); display: block; margin-top: 2px; }
+.item-lista .acoes { display: flex; gap: 8px; margin-top: 10px; }
+.item-lista .acoes button {
+  flex: 1; padding: 9px; border: none; border-radius: 10px; cursor: pointer;
+  font-family: var(--fonte-corpo); font-size: 12.5px; font-weight: 600;
+}
+.acao-editar { background: #E4E1FA; color: #4338CA; }
+.acao-excluir { background: #FBE4E2; color: #B91C1C; }
+
+.ordem-botoes {
+  display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+}
+.ordem-botoes button {
+  width: 30px; height: 30px; border: 1px solid var(--borda); border-radius: 9px; cursor: pointer;
+  font-size: 13px; font-weight: 700; background: var(--card-branco); color: var(--roxo-tinta);
+  display: flex; align-items: center; justify-content: center;
+}
+.ordem-botoes button:disabled { opacity: 0.3; cursor: not-allowed; }
+.ordem-botoes button:active:not(:disabled) { background: var(--roxo); color: white; border-color: var(--roxo); }
+
+.vazio { font-size: 12.5px; color: var(--texto-claro); text-align: center; padding: 14px; }
+
+.oculto { display: none !important; }
+
+.rodape-botoes { display: flex; gap: 10px; margin-top: 18px; }
+.rodape-botoes button { flex: 1; }
+
+.modal-fundo {
+  display: none; position: fixed; inset: 0; background: rgba(24, 20, 56, 0.55);
+  padding: 16px; z-index: 100; overflow-y: auto; backdrop-filter: blur(2px);
+}
+.modal-caixa {
+  background: white; border-radius: 20px; padding: 22px; max-width: 400px;
+  margin: 30px auto; max-height: 85vh; overflow-y: auto;
+}
+.modal-caixa h3 { margin-top: 0; }
+.modal-rodape { display: flex; gap: 10px; margin-top: 18px; }
+.modal-rodape button {
+  flex: 1; padding: 13px; border: none; border-radius: 12px; cursor: pointer;
+  font-family: var(--fonte-corpo); font-weight: 600;
+}
+
+/* ---------- Tela de Login (splash inicial) ---------- */
+#tela-login { display: flex; align-items: center; justify-content: center; min-height: 80vh; }
+#tela-login .card { text-align: center; width: 100%; }
+.marca-splash { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.marca-icone {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--roxo-escuro), var(--azul));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--sombra-botao);
+}
+.logo-titulo {
+  font-family: var(--fonte-titulo); font-size: 28px; font-weight: 700; line-height: 1.15;
+  color: var(--roxo-tinta); letter-spacing: -0.3px;
+}
+.dias-online {
+  margin-top: 4px; font-size: 12.5px; font-weight: 500; color: var(--texto-claro);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.dias-online .ponto { width: 6px; height: 6px; border-radius: 50%; background: var(--verde); display: inline-block; }
+.btn-entrar {
+  width: 100%; border: none; border-radius: 14px; padding: 15px;
+  font-family: var(--fonte-corpo); font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 22px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: white; background: linear-gradient(135deg, var(--roxo-escuro), var(--azul));
+  box-shadow: var(--sombra-botao); transition: transform .08s ease;
+}
+.btn-entrar:active { transform: scale(0.98); }
+
+/* ---------- Menu de botões grandes da tela de edição ---------- */
+.menu-edicao-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.btn-menu {
+  background: var(--superficie-sutil); color: var(--roxo-tinta); border: 1.5px solid var(--borda);
+  border-radius: 16px; padding: 18px 12px; font-family: var(--fonte-corpo); font-weight: 600; font-size: 13px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  transition: transform .08s ease, border-color .15s ease;
+}
+.btn-menu:active { transform: scale(0.97); border-color: var(--roxo); }
+.btn-menu .icone-menu {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--roxo);
+  display: flex; align-items: center; justify-content: center; font-size: 19px;
+  box-shadow: var(--sombra-botao);
+}
+.btn-menu-largo { grid-column: span 2; }
+.btn-menu-gerar {
+  background: linear-gradient(135deg, var(--roxo-escuro), var(--azul)); color: white; border: none;
+  grid-column: span 2; flex-direction: row; padding: 17px; font-size: 15px; font-weight: 700;
+  box-shadow: var(--sombra-botao);
+}
+.btn-menu-gerar .icone-menu { background: rgba(255,255,255,0.18); box-shadow: none; }
+
+/* ---------- Tela cheia de cada seção (abre ao tocar no botão do menu) ---------- */
+.secao-completa { display: none; }
+.secao-completa.ativa { display: block; }
+.secao-completa h3:first-of-type { margin-top: 0; }
+.cabecalho-secao {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.btn-voltar-secao {
+  border: 1.5px solid var(--borda); background: var(--card-branco); color: var(--roxo-tinta);
+  height: 38px; padding: 0 14px; border-radius: 12px; font-family: var(--fonte-corpo);
+  font-size: 13.5px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.titulo-secao { font-family: var(--fonte-titulo); font-size: 16px; font-weight: 700; color: var(--roxo-tinta); }
+
+/* ---------- Campo de cor com paleta ---------- */
+.campo-cor { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.campo-cor input[type="text"] { flex: 1; }
+.btn-ajustar-cor {
+  display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 100%;
+  height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--borda);
+  background: var(--superficie-sutil); color: var(--roxo-tinta); cursor: pointer;
+  font-family: var(--fonte-corpo); font-size: 13px; font-weight: 600;
+}
+.btn-ajustar-cor svg { width: 16px; height: 16px; }
+.btn-ajustar-cor:active { transform: scale(0.97); border-color: var(--roxo); }
+.preview-cor {
+  width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--borda);
+  flex-shrink: 0; background: #fff; cursor: pointer; padding: 0; -webkit-appearance: none;
+  background-image:
+    linear-gradient(45deg, #ddd 25%, transparent 25%), linear-gradient(-45deg, #ddd 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ddd 75%), linear-gradient(-45deg, transparent 75%, #ddd 75%);
+  background-size: 10px 10px; background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
+  background-color: white; position: relative;
+}
+.preview-cor::after {
+  content: ''; position: absolute; inset: 0; border-radius: 10px; background: var(--cor-atual, transparent);
+}
+.preview-cor:active { transform: scale(0.93); }
+.paleta-cores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 8px; }
+.swatch-cor {
+  height: 40px; border-radius: 11px; border: 1.5px solid var(--borda);
+  cursor: pointer; padding: 0; transition: transform .08s ease; position: relative; overflow: hidden;
+}
+.swatch-cor:active { transform: scale(0.95); }
+
+/* ---------- Seletor de cor completo (gradiente + matiz + transparência) ---------- */
+.cor-sv-caixa {
+  width: 100%; height: 150px; position: relative; cursor: crosshair;
+  touch-action: none; margin-top: 4px;
+}
+.cor-sv-fundo {
+  position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+}
+.cor-sv-preto {
+  position: absolute; inset: 0; background: linear-gradient(to top, #000, rgba(0,0,0,0));
+}
+.cor-alca {
+  position: absolute; width: 22px; height: 22px; border-radius: 50%;
+  border: 2.5px solid white; box-shadow: 0 1px 4px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(0,0,0,0.15);
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.cor-slider {
+  position: relative; height: 26px; border-radius: 13px; margin-top: 16px; cursor: pointer; touch-action: none;
+}
+.cor-slider .cor-alca { top: 50%; }
+.cor-slider-hue {
+  background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+}
+.cor-slider-alpha {
+  background-image:
+    linear-gradient(45deg, #ddd 25%, transparent 25%), linear-gradient(-45deg, #ddd 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ddd 75%), linear-gradient(-45deg, transparent 75%, #ddd 75%);
+  background-size: 13px 13px; background-position: 0 0, 0 6.5px, 6.5px -6.5px, -6.5px 0px; background-color: white;
+}
+.cor-slider-alpha-cor { position: absolute; inset: 0; border-radius: 13px; }
+.cor-hex-linha { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.cor-hex-linha input { flex: 1; font-family: 'SFMono-Regular', Consolas, monospace; }
+.cor-hex-linha .preview-cor { cursor: default; }
+.cor-hex-linha .preview-cor:active { transform: none; }
+.cor-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.cor-preset-btn {
+  height: 38px; border-radius: 10px; border: 1.5px solid var(--borda); cursor: pointer; padding: 0;
+  position: relative; overflow: hidden;
+}
+.cor-preset-btn:active { transform: scale(0.95); }
+.cor-preset-alpha {
+  background-image:
+    linear-gradient(45deg, #ddd 25%, transparent 25%), linear-gradient(-45deg, #ddd 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #ddd 75%), linear-gradient(-45deg, transparent 75%, #ddd 75%);
+  background-size: 10px 10px; background-position: 0 0, 0 5px, 5px -5px, -5px 0px; background-color: white;
+}
+.cor-preset-alpha::after {
+  content: ''; position: absolute; inset: 0; background: var(--cor-atual, transparent);
+}
+
+/* ---------- Ícones dentro de botões (SVG no lugar de emoji) ---------- */
+.icone-menu svg { width: 19px; height: 19px; }
+.icone-inline { display: inline-flex; vertical-align: -4px; margin-right: 6px; color: var(--roxo-escuro); }
+.icone-inline svg { width: 16px; height: 16px; }
+.btn svg, .btn-entrar svg, .btn-voltar-secao svg { width: 16px; height: 16px; }
+
+/* ---------- Notificações (toast) — substitui alert() nativo ---------- */
+.toast-container {
+  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 300; display: flex; flex-direction: column; gap: 8px;
+  width: calc(100% - 32px); max-width: 380px; pointer-events: none; align-items: center;
+}
+.toast {
+  pointer-events: auto; background: var(--roxo-tinta); color: white;
+  padding: 13px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
+  box-shadow: var(--sombra-card); display: flex; align-items: center; gap: 10px;
+  opacity: 0; transform: translateY(10px); transition: opacity .25s ease, transform .25s ease;
+  width: 100%;
+}
+.toast.mostrar { opacity: 1; transform: translateY(0); }
+.toast-icone {
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.18);
+}
+.toast-icone svg { width: 12px; height: 12px; }
+.toast-sucesso { background: #15803D; }
+.toast-erro { background: #B91C1C; }
+.toast-aviso { background: #92400E; }
+
+/* ---------- Modal de Rede: campos divididos em blocos ---------- */
+.modal-rede .bloco {
+  border: 1.5px solid var(--borda); border-radius: 16px; padding: 14px 14px 16px; margin-top: 14px;
+  background: var(--card-branco);
+}
+.bloco-cab {
+  display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--borda);
+}
+.bloco-icone {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  background: var(--superficie-sutil); border: 1px solid var(--borda); color: var(--roxo-escuro);
+  display: flex; align-items: center; justify-content: center;
+}
+.bloco-icone svg { width: 17px; height: 17px; }
+.bloco-titulo { font-family: var(--fonte-titulo); font-size: 14.5px; font-weight: 600; color: var(--roxo-tinta); line-height: 1.2; }
+.bloco-dica { font-size: 12px; color: var(--texto-claro); margin-top: 2px; line-height: 1.35; }
+
+/* payload: lista de variações (separadas por @@@ no JSON) */
+.var-lista { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.var-item { border: 1.5px solid var(--borda); border-radius: 14px; background: var(--superficie-sutil); }
+.var-item.aberta { border-color: var(--roxo); background: var(--card-branco); }
+.var-linha { display: flex; align-items: center; gap: 10px; padding: 9px 6px 9px 12px; cursor: pointer; }
+.var-info { flex: 1; min-width: 0; }
+.var-nome { font-family: var(--fonte-titulo); font-weight: 600; font-size: 13.5px; color: var(--roxo-tinta); }
+.var-cont { font-family: var(--fonte-corpo); font-weight: 500; font-size: 11.5px; color: var(--texto-claro); margin-left: 8px; white-space: nowrap; }
+.var-previa { font-size: 12px; color: var(--texto-claro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.var-btn {
+  width: 38px; height: 38px; border: none; background: transparent; border-radius: 10px; flex-shrink: 0;
+  color: var(--texto-claro); cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.var-btn svg { width: 16px; height: 16px; }
+.var-btn:active { background: var(--borda); }
+.var-btn.perigo { color: #B91C1C; }
+.var-texto { display: none; margin: 0 10px 10px; width: calc(100% - 20px); min-height: 90px; }
+.var-item.aberta .var-texto { display: block; }
+.btn-add-linha {
+  width: 100%; margin-top: 10px; min-height: 44px; border: 1.5px dashed var(--borda); background: transparent;
+  color: var(--roxo-escuro); border-radius: 12px; font-family: var(--fonte-corpo); font-weight: 600; font-size: 13px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-add-linha:active { border-color: var(--roxo); }
+.btn-add-linha svg { width: 16px; height: 16px; }
+
+/* SNI / TlsIP / ProxyIP: chips (separados por # no JSON) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chip {
+  display: inline-flex; align-items: center; max-width: 100%; padding: 2px 2px 2px 12px;
+  border: 1.5px solid var(--borda); border-radius: 12px; background: var(--superficie-sutil);
+  font-size: 13px; font-weight: 500; color: var(--roxo-tinta);
+}
+.chip-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; padding-right: 2px; }
+.chip-btn {
+  width: 32px; height: 32px; border: none; background: transparent; border-radius: 9px; flex-shrink: 0;
+  color: var(--texto-claro); cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.chip-btn svg { width: 14px; height: 14px; }
+.chip-btn:active { background: var(--borda); }
+.chips-add { display: flex; gap: 8px; }
+.chips-add input { flex: 1; min-width: 0; }
+.chips-mais {
+  width: 48px; flex-shrink: 0; border: none; border-radius: 12px; background: var(--roxo); color: white;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--sombra-botao);
+}
+.chips-mais svg { width: 18px; height: 18px; }
+.chips-mais:active { filter: brightness(0.95); transform: scale(0.97); }
+/* rodapé fixo: Cancelar/Salvar sempre à vista, mesmo com o modal rolando */
+.modal-rede .modal-rodape {
+  position: sticky; bottom: -22px; margin: 18px -22px -16px; padding: 12px 22px 16px;
+  background: white; border-top: 1px solid var(--borda);
+}
+
+/* ---------- Acessibilidade: foco visível pra navegação por teclado ---------- */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2.5px solid var(--roxo-escuro); outline-offset: 2px;
+}
+
+/* ---------- Toque confortável em telas pequenas ---------- */
+button { touch-action: manipulation; }
+.item-lista .acoes button, .modal-rodape button, .btn { min-height: 44px; }
+.ordem-botoes button { width: 34px; height: 34px; }
+.btn-voltar-secao { min-height: 42px; }
+input, select { font-size: 16px; } /* evita zoom automático no iOS ao focar */
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- TELA 0 — LOGIN (ILUSTRAÇÃO, sem usuário/senha) -->
+  <div id="tela-login">
+    <div class="card">
+      <div class="marca-splash">
+        <div class="marca-icone">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 18h2v-4H3v4zm4 0h2v-8H7v8zm4 0h2v-12h-2v12zm4 0h2v-6h-2v6zm4 0h2v-16h-2v16z" fill="white"/>
+          </svg>
+        </div>
+        <div class="logo-titulo">DROPNET 5G</div>
+        <label for="adminEmail">E-mail do administrador</label><input id="adminEmail" type="email" autocomplete="username" placeholder="seu e-mail">
+        <label for="adminSenha">Senha</label><input id="adminSenha" type="password" autocomplete="current-password" placeholder="Sua senha">
+        <p id="loginStatus" class="vazio">Entre com sua conta de administrador.</p>
+        <span class="pilula">Editor de configuração</span>
+        <div class="dias-online" id="diasOnline"><span class="ponto"></span>Site no ar há — dias</div>
+      </div>
+      <button class="btn-entrar" onclick="entrarNoPainel()">Entrar no painel →</button>
+    </div>
+  </div>
+
+  <!-- TELA 1 — COLAR O JSON -->
+  <div class="card oculto" id="tela-colar">
+    <div class="topo">
+      <h1>Editor de config<br>DROPNET 5G</h1>
+      <span class="pilula">Cole, edite e gere de novo</span>
+    </div>
+    <div class="aviso">Cole o JSON do seu app abaixo e toque em Carregar para editar cada campo.</div>
+    <label>JSON de entrada</label>
+    <textarea id="entradaJSON" placeholder="Cole o JSON aqui..."></textarea>
+    <button class="btn btn-azul btn-largo" style="width:100%;" onclick="carregarJSON()">✅ Carregar e Editar</button>
+  </div>
+
+  <!-- TELA 2 — EDITAR TUDO (menu de botões grandes) -->
+  <div id="tela-edicao" class="oculto">
+    <div class="card">
+      <div class="topo">
+        <h1>Painel de edição</h1>
+        <span class="pilula" id="versaoTopo">Versão —</span>
+      </div>
+
+      <!-- MENU PRINCIPAL: cada botão abre uma seção -->
+      <div id="menu-edicao">
+        <div class="menu-edicao-grade">
+          <button class="btn-menu" onclick="abrirSecao('geral')"><span class="icone-menu"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l1.93-1.93a5 5 0 0 0-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 0 0-7.07 0L5 12.93a5 5 0 0 0 7.07 7.07L13.5 18.5"/></svg></span>Geral</button>
+          <button class="btn-menu" onclick="abrirSecao('cores')"><span class="icone-menu"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.4-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2h2.3c1.8 0 3.2-1.4 3.2-3.2C21 6.4 17 2 12 2Z"/><circle cx="7.5" cy="10.5" r="1.1" fill="white" stroke="none"/><circle cx="10.5" cy="7" r="1.1" fill="white" stroke="none"/><circle cx="15" cy="7.5" r="1.1" fill="white" stroke="none"/></svg></span>Cores</button>
+          <button class="btn-menu" onclick="abrirSecao('dns')"><span class="icone-menu"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>DNS</button>
+          <button class="btn-menu" onclick="abrirSecao('udp')"><span class="icone-menu"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v4M15 2v4M7 6h10v4a5 5 0 0 1-5 5 5 5 0 0 1-5-5V6Z"/><path d="M12 15v4M9 21h6"/></svg></span>Portas UDP</button>
+          <button class="btn-menu" onclick="abrirSecao('servidores')"><span class="icone-menu"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><circle cx="7" cy="7" r=".6" fill="white" stroke="none"/><circle cx="7" cy="17" r=".6" fill="white" stroke="none"/></svg></span>Servidores</button>
+          <button class="btn-menu" onclick="abrirSecao('redes')"><span class="icone-menu"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Redes / Payloads</button>
+          <button class="btn-menu btn-menu-gerar" onclick="gerarJSON()"><span class="icone-menu"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></span>Gerar JSON</button>
+        </div>
+        <div class="rodape-botoes">
+          <button class="btn btn-neutro" style="width:100%;" onclick="voltarParaColar()">⬅️ Voltar pro início</button>
+        </div>
+      </div>
+
+      <!-- SEÇÃO: GERAL -->
+      <div class="secao-completa" id="secao-geral">
+        <div class="cabecalho-secao">
+          <button class="btn-voltar-secao" onclick="fecharSecao()">← Voltar</button>
+          <span class="titulo-secao"><span class="icone-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l1.93-1.93a5 5 0 0 0-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 0 0-7.07 0L5 12.93a5 5 0 0 0 7.07 7.07L13.5 18.5"/></svg></span>Geral</span>
+        </div>
+        <h3>📌 Versão &amp; Links Principais</h3>
+        <label>Versão</label><input type="number" id="edt_Version">
+        <label>PainelConecta5G</label><input type="text" id="edt_PainelConecta5G">
+        <label>ReleaseNotes</label><input type="text" id="edt_ReleaseNotes">
+        <label>UrlUpdate</label><input type="text" id="edt_UrlUpdate">
+
+        <h3>🔗 Links Gerais</h3>
+        <label>Sms</label><input type="text" id="edt_Sms">
+        <label>logoonline</label><input type="text" id="edt_logoonline">
+        <label>fundoonline</label><input type="text" id="edt_fundoonline">
+        <label>banneRodapeOnline</label><input type="text" id="edt_banneRodapeOnline">
+        <label>fundoDoLogOnline</label><input type="text" id="edt_fundoDoLogOnline">
+        <label>EmailFeedback</label><input type="text" id="edt_EmailFeedback">
+        <label>UrlContato</label><input type="text" id="edt_UrlContato">
+        <label>UrlTermos</label><input type="text" id="edt_UrlTermos">
+        <label>ModderLinkWhatsapp</label><input type="text" id="edt_ModderLinkWhatsapp">
+        <label>ModderLinkTelegram</label><input type="text" id="edt_ModderLinkTelegram">
+        <label>CheckUser</label>
+        <select id="edt_CheckUser"><option value="true">true</option><option value="false">false</option></select>
+        <button class="btn btn-neutro" style="width:100%; margin-top:16px;" onclick="fecharSecao()">← Voltar ao menu</button>
+      </div>
+
+      <!-- SEÇÃO: CORES -->
+      <div class="secao-completa" id="secao-cores">
+        <div class="cabecalho-secao">
+          <button class="btn-voltar-secao" onclick="fecharSecao()">← Voltar</button>
+          <span class="titulo-secao"><span class="icone-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.4-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2h2.3c1.8 0 3.2-1.4 3.2-3.2C21 6.4 17 2 12 2Z"/><circle cx="7.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg></span>Cores</span>
+        </div>
+        <div class="aviso">Toque em uma cor da paleta pra preencher o campo. Se quiser um tom exato, pode digitar o código também.</div>
+        <h3>🎨 Cores do App</h3>
+
+        <label>ModderCorCaixaServ</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorCaixaServ" oninput="atualizarPreviewCor('edt_ModderCorCaixaServ')"><button type="button" class="preview-cor" id="preview_edt_ModderCorCaixaServ" onclick="abrirSeletorCor('edt_ModderCorCaixaServ')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorCaixaServ')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorCaixaServ"></div>
+
+        <label>ModderCorCaixaPay</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorCaixaPay" oninput="atualizarPreviewCor('edt_ModderCorCaixaPay')"><button type="button" class="preview-cor" id="preview_edt_ModderCorCaixaPay" onclick="abrirSeletorCor('edt_ModderCorCaixaPay')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorCaixaPay')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorCaixaPay"></div>
+
+        <label>ModderCorCaixaCentral</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorCaixaCentral" oninput="atualizarPreviewCor('edt_ModderCorCaixaCentral')"><button type="button" class="preview-cor" id="preview_edt_ModderCorCaixaCentral" onclick="abrirSeletorCor('edt_ModderCorCaixaCentral')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorCaixaCentral')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorCaixaCentral"></div>
+
+        <label>ModderCorCaixaConexao</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorCaixaConexao" oninput="atualizarPreviewCor('edt_ModderCorCaixaConexao')"><button type="button" class="preview-cor" id="preview_edt_ModderCorCaixaConexao" onclick="abrirSeletorCor('edt_ModderCorCaixaConexao')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorCaixaConexao')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorCaixaConexao"></div>
+
+        <label>ModderCorCaixaRegistro</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorCaixaRegistro" oninput="atualizarPreviewCor('edt_ModderCorCaixaRegistro')"><button type="button" class="preview-cor" id="preview_edt_ModderCorCaixaRegistro" onclick="abrirSeletorCor('edt_ModderCorCaixaRegistro')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorCaixaRegistro')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorCaixaRegistro"></div>
+
+        <label>ModderCorCaixaFerramentas</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorCaixaFerramentas" oninput="atualizarPreviewCor('edt_ModderCorCaixaFerramentas')"><button type="button" class="preview-cor" id="preview_edt_ModderCorCaixaFerramentas" onclick="abrirSeletorCor('edt_ModderCorCaixaFerramentas')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorCaixaFerramentas')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorCaixaFerramentas"></div>
+
+        <label>ModderCorCaixaUsuario</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorCaixaUsuario" oninput="atualizarPreviewCor('edt_ModderCorCaixaUsuario')"><button type="button" class="preview-cor" id="preview_edt_ModderCorCaixaUsuario" onclick="abrirSeletorCor('edt_ModderCorCaixaUsuario')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorCaixaUsuario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorCaixaUsuario"></div>
+
+        <label>ModderCorCaixaSenha</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorCaixaSenha" oninput="atualizarPreviewCor('edt_ModderCorCaixaSenha')"><button type="button" class="preview-cor" id="preview_edt_ModderCorCaixaSenha" onclick="abrirSeletorCor('edt_ModderCorCaixaSenha')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorCaixaSenha')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorCaixaSenha"></div>
+
+        <label>ModderCorBotaoIniciar</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorBotaoIniciar" oninput="atualizarPreviewCor('edt_ModderCorBotaoIniciar')"><button type="button" class="preview-cor" id="preview_edt_ModderCorBotaoIniciar" onclick="abrirSeletorCor('edt_ModderCorBotaoIniciar')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorBotaoIniciar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorBotaoIniciar"></div>
+
+        <label>ModderCorBotaoLog</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorBotaoLog" oninput="atualizarPreviewCor('edt_ModderCorBotaoLog')"><button type="button" class="preview-cor" id="preview_edt_ModderCorBotaoLog" onclick="abrirSeletorCor('edt_ModderCorBotaoLog')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorBotaoLog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorBotaoLog"></div>
+
+        <label>ModderCorBotaoConfig</label>
+        <div class="campo-cor"><input type="text" id="edt_ModderCorBotaoConfig" oninput="atualizarPreviewCor('edt_ModderCorBotaoConfig')"><button type="button" class="preview-cor" id="preview_edt_ModderCorBotaoConfig" onclick="abrirSeletorCor('edt_ModderCorBotaoConfig')" aria-label="Abrir seletor de cor"></button><button type="button" class="btn-ajustar-cor" onclick="abrirSeletorCor('edt_ModderCorBotaoConfig')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M6 6v6M6 18v-2M12 3v2M12 11v10M18 3v12M18 21v-2"/></svg>Ajustar</button></div>
+        <div class="paleta-cores" data-alvo="edt_ModderCorBotaoConfig"></div>
+        <button class="btn btn-neutro" style="width:100%; margin-top:16px;" onclick="fecharSecao()">← Voltar ao menu</button>
+      </div>
+
+      <!-- SEÇÃO: DNS -->
+      <div class="secao-completa" id="secao-dns">
+        <div class="cabecalho-secao">
+          <button class="btn-voltar-secao" onclick="fecharSecao()">← Voltar</button>
+          <span class="titulo-secao"><span class="icone-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>DNS</span>
+        </div>
+        <label>DnsPrimario</label><input type="text" id="edt_DnsPrimario">
+        <label>DnsSecundario</label><input type="text" id="edt_DnsSecundario">
+        <button class="btn btn-neutro" style="width:100%; margin-top:16px;" onclick="fecharSecao()">← Voltar ao menu</button>
+      </div>
+
+      <!-- SEÇÃO: UDP -->
+      <div class="secao-completa" id="secao-udp">
+        <div class="cabecalho-secao">
+          <button class="btn-voltar-secao" onclick="fecharSecao()">← Voltar</button>
+          <span class="titulo-secao"><span class="icone-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v4M15 2v4M7 6h10v4a5 5 0 0 1-5 5 5 5 0 0 1-5-5V6Z"/><path d="M12 15v4M9 21h6"/></svg></span>Portas UDP</span>
+        </div>
+        <button class="btn btn-roxo" style="width:100%; margin-bottom:10px;" onclick="adicionarUdp()">+ Adicionar Porta UDP</button>
+        <div id="listaUdp"></div>
+        <button class="btn btn-neutro" style="width:100%; margin-top:16px;" onclick="fecharSecao()">← Voltar ao menu</button>
+      </div>
+
+      <!-- SEÇÃO: SERVIDORES -->
+      <div class="secao-completa" id="secao-servidores">
+        <div class="cabecalho-secao">
+          <button class="btn-voltar-secao" onclick="fecharSecao()">← Voltar</button>
+          <span class="titulo-secao"><span class="icone-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><circle cx="7" cy="7" r=".6" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r=".6" fill="currentColor" stroke="none"/></svg></span>Servidores</span>
+        </div>
+        <div class="aviso">Use as setinhas ▲▼ para mudar a ordem. O primeiro da lista é o que aparece no topo do app.</div>
+        <button class="btn btn-roxo" style="width:100%; margin-bottom:10px;" onclick="adicionarServidor()">+ Adicionar Servidor</button>
+        <div id="listaServidores"></div>
+        <button class="btn btn-neutro" style="width:100%; margin-top:16px;" onclick="fecharSecao()">← Voltar ao menu</button>
+      </div>
+
+      <!-- SEÇÃO: REDES -->
+      <div class="secao-completa" id="secao-redes">
+        <div class="cabecalho-secao">
+          <button class="btn-voltar-secao" onclick="fecharSecao()">← Voltar</button>
+          <span class="titulo-secao"><span class="icone-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span>Redes / Payloads</span>
+        </div>
+        <div class="aviso">Use as setinhas ▲▼ para mudar a ordem. O primeiro da lista é o que aparece no topo do app.</div>
+        <button class="btn btn-roxo" style="width:100%; margin-bottom:10px;" onclick="adicionarRede()">+ Adicionar Rede</button>
+        <div id="listaRedes"></div>
+        <button class="btn btn-neutro" style="width:100%; margin-top:16px;" onclick="fecharSecao()">← Voltar ao menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 3 — JSON PRONTO -->
+  <div id="tela-resultado" class="oculto">
+    <div class="card">
+      <div class="topo">
+        <h1>JSON pronto</h1>
+        <span class="pilula">Publicado no Supabase</span>
+      </div>
+      <textarea id="saidaJSON" readonly style="min-height: 220px;"></textarea>
+      <div class="grade-botoes">
+        <button class="btn btn-sucesso btn-largo" onclick="copiarSaida()">📋 Copiar JSON (opcional)</button>
+        <button class="btn btn-roxo" onclick="voltarEditar()">✏️ Editar de Novo</button>
+        <button class="btn btn-perigo" onclick="voltarInicio()">🔄 Carregar Outro</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL — REDE -->
+<div id="modalRede" class="modal-fundo">
+  <div class="modal-caixa modal-rede">
+    <h3 id="tituloModalRede">Adicionar Rede</h3>
+
+    <div class="bloco">
+      <div class="bloco-cab"><span class="bloco-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><path d="M12 19.5h.01"/></svg></span><div><div class="bloco-titulo">Rede</div><div class="bloco-dica">Nome, operadora e tipo de conexão.</div></div></div>
+      <label>Name</label><input type="text" id="modal_Nome">
+      <label>FLAG</label>
+      <select id="modal_Flag"><option value="">Nenhuma</option><option value="claro">claro</option><option value="vivo">vivo</option><option value="tim">tim</option></select>
+      <label>Info (tipo)</label>
+      <select id="modal_Info"><option value="Tlsws">Tlsws</option><option value="Proxy">Proxy</option><option value="Slowdns">Slowdns</option><option value="Direct">Direct</option><option value="Ssl">Ssl</option><option value="V2ray">V2ray</option></select>
+    </div>
+
+    <div class="bloco">
+      <div class="bloco-cab"><span class="bloco-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="m10 13-2 2 2 2M14 13l2 2-2 2"/></svg></span><div><div class="bloco-titulo">Payload</div><div class="bloco-dica">Variações separadas por @@@ no app.</div></div></div>
+      <div class="var-lista" id="listaPayloads"></div>
+      <button type="button" class="btn-add-linha" onclick="adicionarPayload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar outra payload</button>
+      <textarea id="modal_Payload" class="oculto"></textarea>
+    </div>
+
+    <div class="bloco">
+      <div class="bloco-cab"><span class="bloco-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><circle cx="7" cy="7" r=".6" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r=".6" fill="currentColor" stroke="none"/></svg></span><div><div class="bloco-titulo">Servidor</div><div class="bloco-dica">SNI e IP do TLS. Vários valores ficam separados por #.</div></div></div>
+      <label>SNI</label>
+      <div class="chips oculto" id="chips_sni"></div>
+      <div class="chips-add">
+        <input type="text" id="in_sni" placeholder="Digite e toque em +" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="chipTecla(event,'sni')">
+        <button type="button" class="chips-mais" aria-label="Adicionar SNI" onclick="chipAdicionar('sni')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <input type="hidden" id="modal_SNI">
+      <label>TlsIP</label>
+      <div class="chips oculto" id="chips_tlsip"></div>
+      <div class="chips-add">
+        <input type="text" id="in_tlsip" placeholder="Digite e toque em +" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="chipTecla(event,'tlsip')">
+        <button type="button" class="chips-mais" aria-label="Adicionar TlsIP" onclick="chipAdicionar('tlsip')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <input type="hidden" id="modal_TlsIP">
+    </div>
+
+    <div class="bloco">
+      <div class="bloco-cab"><span class="bloco-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M13 3l4 4-4 4"/><path d="M20 17H7M11 13l-4 4 4 4"/></svg></span><div><div class="bloco-titulo">Proxy</div><div class="bloco-dica">IPs do proxy (separados por #) e a porta.</div></div></div>
+      <label>ProxyIP</label>
+      <div class="chips oculto" id="chips_proxyip"></div>
+      <div class="chips-add">
+        <input type="text" id="in_proxyip" placeholder="Digite e toque em +" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="chipTecla(event,'proxyip')">
+        <button type="button" class="chips-mais" aria-label="Adicionar ProxyIP" onclick="chipAdicionar('proxyip')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <input type="hidden" id="modal_ProxyIP">
+      <label>ProxyPort</label><input type="text" id="modal_ProxyPort" inputmode="numeric">
+    </div>
+
+    <div class="bloco" id="areaSlow">
+      <div class="bloco-cab"><span class="bloco-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><div class="bloco-titulo">DNS</div><div class="bloco-dica">Chave e servidores do SlowDNS.</div></div></div>
+      <label>SlowChave</label><input type="text" id="modal_SlowChave">
+      <label>SlowNameServer</label><input type="text" id="modal_SlowNs">
+      <label>SlowDns</label><input type="text" id="modal_SlowDns">
+    </div>
+
+    <div class="modal-rodape">
+      <button class="btn-neutro" onclick="fecharModal('modalRede')">Cancelar</button>
+      <button class="btn-sucesso" style="color:white;" onclick="salvarModalRede()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL — SERVIDOR -->
+<div id="modalServidor" class="modal-fundo">
+  <div class="modal-caixa">
+    <h3 id="tituloModalServidor">Adicionar Servidor</h3>
+    <label>Name</label><input type="text" id="modal_Srv_Name">
+    <label>TYPE</label>
+    <select id="modal_Srv_Type"><option value="free">free</option><option value="premium">premium</option></select>
+    <label>FLAG</label><input type="text" id="modal_Srv_Flag">
+    <label>ServerIP</label><input type="text" id="modal_Srv_IP">
+    <label>CheckUser</label><input type="text" id="modal_Srv_CheckUser">
+    <label>ServerPort</label><input type="text" id="modal_Srv_Port">
+    <label>SSLPort</label><input type="text" id="modal_Srv_SSLPort">
+    <label>USER</label><input type="text" id="modal_Srv_User">
+    <label>PASS</label><input type="text" id="modal_Srv_Pass">
+    <div class="modal-rodape">
+      <button class="btn-neutro" onclick="fecharModal('modalServidor')">Cancelar</button>
+      <button class="btn-sucesso" style="color:white;" onclick="salvarModalServidor()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL — UDP -->
+<div id="modalUdp" class="modal-fundo">
+  <div class="modal-caixa">
+    <h3 id="tituloModalUdp">Adicionar Porta UDP</h3>
+    <label>Porta</label><input type="text" id="modal_Udp_Porta" inputmode="numeric">
+    <div class="modal-rodape">
+      <button class="btn-neutro" onclick="fecharModal('modalUdp')">Cancelar</button>
+      <button class="btn-sucesso" style="color:white;" onclick="salvarModalUdp()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL — CONFIRMAÇÃO (substitui o confirm() nativo do navegador) -->
+<div id="modalConfirmar" class="modal-fundo">
+  <div class="modal-caixa">
+    <h3 id="tituloConfirmar">Confirmar ação</h3>
+    <p id="mensagemConfirmar" style="font-size:13.5px; color:var(--texto-claro); line-height:1.5; margin-top:4px;"></p>
+    <div class="modal-rodape">
+      <button class="btn-neutro" onclick="fecharModal('modalConfirmar')">Cancelar</button>
+      <button class="btn-perigo" style="color:white;" onclick="executarConfirmacao()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notificações (toast) -->
+<!-- MODAL — SELETOR DE COR COMPLETO -->
+<div id="modalCor" class="modal-fundo">
+  <div class="modal-caixa">
+    <h3>Escolher cor</h3>
+
+    <label>Saturação e brilho</label>
+    <div class="cor-sv-caixa" id="corSvCaixa">
+      <div class="cor-sv-fundo" id="corSvFundo">
+        <div class="cor-sv-preto"></div>
+      </div>
+      <div class="cor-alca" id="corAlcaSv"></div>
+    </div>
+
+    <label>Matiz</label>
+    <div class="cor-slider cor-slider-hue" id="corSliderHue">
+      <div class="cor-alca" id="corAlcaHue"></div>
+    </div>
+
+    <label>Transparência</label>
+    <div class="cor-slider cor-slider-alpha" id="corSliderAlpha">
+      <div class="cor-slider-alpha-cor" id="corAlphaCor"></div>
+      <div class="cor-alca" id="corAlcaAlpha"></div>
+    </div>
+
+    <label>Código da cor</label>
+    <div class="cor-hex-linha">
+      <button type="button" class="preview-cor" id="corPreviewGrande" tabindex="-1"></button>
+      <input type="text" id="corHexInput" oninput="digitouHexNoSeletor()" placeholder="#RRGGBB">
+    </div>
+
+    <label>Cores rápidas</label>
+    <div class="cor-presets" id="corPresets"></div>
+
+    <div class="modal-rodape">
+      <button class="btn-neutro" onclick="fecharModal('modalCor')">Cancelar</button>
+      <button class="btn-sucesso" style="color:white;" onclick="aplicarCorSelecionada()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// PREENCHA estes dois dados em Configurações do projeto > API. Nunca coloque a service_role aqui.
+const SUPABASE_URL = 'COLE_AQUI_A_URL_DO_PROJETO';
+const SUPABASE_ANON_KEY = 'COLE_AQUI_A_CHAVE_ANON_PUBLIC';
+const supabaseClient = (SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('COLE_AQUI'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const API_CONFIG = SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/dropnet-config';
+let dados = null;
+let idxRede = -1;
+let idxServidor = -1;
+let idxUdp = -1;
+
+// Lista de todos os campos que representam uma cor
+const CAMPOS_COR = [
+  'edt_ModderCorCaixaServ','edt_ModderCorCaixaPay','edt_ModderCorCaixaCentral',
+  'edt_ModderCorCaixaConexao','edt_ModderCorCaixaRegistro','edt_ModderCorCaixaFerramentas',
+  'edt_ModderCorCaixaUsuario','edt_ModderCorCaixaSenha','edt_ModderCorBotaoIniciar',
+  'edt_ModderCorBotaoLog','edt_ModderCorBotaoConfig'
+];
+
+// Paleta de cores prontas pra escolher com um toque (mesmo conjunto curado do seletor completo)
+const PALETA_CORES = [
+  { hex: '#3B82F6' },
+  { hex: '#10B981' },
+  { hex: '#8B5CF6' },
+  { hex: '#F59E0B' },
+  { hex: '#EF4444' },
+  { hex: '#00000000', transparente: true }
+];
+
+// ---------- Menu / seções da tela de edição ----------
+function abrirSecao(nome) {
+  document.getElementById('menu-edicao').classList.add('oculto');
+  document.querySelectorAll('.secao-completa').forEach(s => s.classList.remove('ativa'));
+  document.getElementById('secao-' + nome).classList.add('ativa');
+}
+function fecharSecao() {
+  document.querySelectorAll('.secao-completa').forEach(s => s.classList.remove('ativa'));
+  document.getElementById('menu-edicao').classList.remove('oculto');
+}
+
+// ---------- Paleta de cores ----------
+function renderizarPaletasCores() {
+  document.querySelectorAll('.paleta-cores').forEach(container => {
+    const alvo = container.dataset.alvo;
+    container.innerHTML = PALETA_CORES.map(c => {
+      if (c.transparente) {
+        return `<button type="button" class="swatch-cor cor-preset-alpha" style="--cor-atual:transparent" title="Transparente" onclick="selecionarCor('${alvo}', '${c.hex}')"></button>`;
+      }
+      return `<button type="button" class="swatch-cor" style="background:${c.hex}" title="${c.hex}" onclick="selecionarCor('${alvo}', '${c.hex}')"></button>`;
+    }).join('');
+  });
+}
+function selecionarCor(alvoId, cor) {
+  setVal(alvoId, cor);
+  atualizarPreviewCor(alvoId);
+}
+function atualizarPreviewCor(id) {
+  const preview = document.getElementById('preview_' + id);
+  const campo = document.getElementById(id);
+  if (preview && campo) preview.style.setProperty('--cor-atual', campo.value || 'transparent');
+}
+function atualizarTodasPreviewsCor() {
+  CAMPOS_COR.forEach(atualizarPreviewCor);
+}
+
+// ---------- Seletor de cor completo (caixa de gradiente + matiz + transparência) ----------
+const PRESETS_COR_SELETOR = ['3B82F6FF', '10B981FF', '8B5CF6FF', 'F59E0BFF', 'EF4444FF', '00000000'];
+let corAlvoId = null;
+let corHue = 250, corSat = 60, corBrilho = 80, corAlphaAtual = 255;
+
+function hsvParaRgb(h, s, v) {
+  s /= 100; v /= 100;
+  const c = v * s;
+  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  const m = v - c;
+  let r, g, b;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
+}
+function rgbParaHsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = 60 * (((g - b) / d) % 6);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+  }
+  if (h < 0) h += 360;
+  return { h, s: max === 0 ? 0 : (d / max) * 100, v: max * 100 };
+}
+function componenteHex(c) { return Math.round(c).toString(16).padStart(2, '0').toUpperCase(); }
+function parseHexCor(hex) {
+  hex = (hex || '').replace('#', '').trim();
+  if (hex.length === 3) hex = hex.split('').map(ch => ch + ch).join('');
+  if (hex.length === 6) hex += 'FF';
+  if (hex.length !== 8) return null;
+  const r = parseInt(hex.substring(0, 2), 16), g = parseInt(hex.substring(2, 4), 16);
+  const b = parseInt(hex.substring(4, 6), 16), a = parseInt(hex.substring(6, 8), 16);
+  if ([r, g, b, a].some(isNaN)) return null;
+  return { r, g, b, a };
+}
+function montarHexSaida(r, g, b, a) {
+  if (a >= 255) return '#' + componenteHex(r) + componenteHex(g) + componenteHex(b);
+  return '#' + componenteHex(r) + componenteHex(g) + componenteHex(b) + componenteHex(a);
+}
+
+function abrirSeletorCor(campoId) {
+  corAlvoId = campoId;
+  const rgba = parseHexCor(val(campoId)) || { r: 75, g: 63, b: 214, a: 255 };
+  const hsv = rgbParaHsv(rgba.r, rgba.g, rgba.b);
+  corHue = hsv.h; corSat = hsv.s; corBrilho = hsv.v; corAlphaAtual = rgba.a;
+  atualizarUiSeletor();
+  document.getElementById('modalCor').style.display = 'block';
+}
+
+function atualizarUiSeletor(atualizarHex) {
+  if (atualizarHex === undefined) atualizarHex = true;
+  const { r, g, b } = hsvParaRgb(corHue, corSat, corBrilho);
+  document.getElementById('corSvFundo').style.background = `linear-gradient(to right, #fff, hsl(${corHue},100%,50%))`;
+  document.getElementById('corAlcaSv').style.left = corSat + '%';
+  document.getElementById('corAlcaSv').style.top = (100 - corBrilho) + '%';
+  document.getElementById('corAlcaHue').style.left = (corHue / 360 * 100) + '%';
+  document.getElementById('corAlphaCor').style.background = `linear-gradient(to right, rgba(${r},${g},${b},0), rgba(${r},${g},${b},1))`;
+  document.getElementById('corAlcaAlpha').style.left = (corAlphaAtual / 255 * 100) + '%';
+  const hexSaida = montarHexSaida(r, g, b, corAlphaAtual);
+  if (atualizarHex) document.getElementById('corHexInput').value = hexSaida;
+  document.getElementById('corPreviewGrande').style.setProperty('--cor-atual', `rgba(${r},${g},${b},${corAlphaAtual / 255})`);
+}
+
+function digitouHexNoSeletor() {
+  const rgba = parseHexCor(document.getElementById('corHexInput').value);
+  if (!rgba) return;
+  const hsv = rgbParaHsv(rgba.r, rgba.g, rgba.b);
+  corHue = hsv.h; corSat = hsv.s; corBrilho = hsv.v; corAlphaAtual = rgba.a;
+  atualizarUiSeletor(false);
+}
+
+function selecionarPresetCorSeletor(hexSemHash) {
+  const rgba = parseHexCor(hexSemHash);
+  if (!rgba) return;
+  const hsv = rgbParaHsv(rgba.r, rgba.g, rgba.b);
+  corHue = hsv.h; corSat = hsv.s; corBrilho = hsv.v; corAlphaAtual = rgba.a;
+  atualizarUiSeletor();
+}
+
+function renderizarPresetsSeletorCor() {
+  const container = document.getElementById('corPresets');
+  if (!container) return;
+  container.innerHTML = PRESETS_COR_SELETOR.map(hex => {
+    const rgba = parseHexCor(hex);
+    const corCss = `rgba(${rgba.r},${rgba.g},${rgba.b},${rgba.a / 255})`;
+    const classeExtra = rgba.a === 0 ? ' cor-preset-alpha' : '';
+    const estilo = rgba.a === 0 ? `--cor-atual:${corCss}` : `background:${corCss}`;
+    return `<button type="button" class="cor-preset-btn${classeExtra}" style="${estilo}" onclick="selecionarPresetCorSeletor('${hex}')"></button>`;
+  }).join('');
+}
+
+function aplicarCorSelecionada() {
+  if (!corAlvoId) return;
+  setVal(corAlvoId, document.getElementById('corHexInput').value);
+  atualizarPreviewCor(corAlvoId);
+  fecharModal('modalCor');
+  mostrarToast('Cor aplicada.', 'sucesso');
+}
+
+// Arraste (mouse e toque) nas áreas do seletor de cor
+function configurarArrastoCor(elemento, aoMover) {
+  function posicionar(e) {
+    const rect = elemento.getBoundingClientRect();
+    let x = (e.clientX - rect.left) / rect.width;
+    let y = (e.clientY - rect.top) / rect.height;
+    x = Math.max(0, Math.min(1, x));
+    y = Math.max(0, Math.min(1, y));
+    aoMover(x, y);
+  }
+  elemento.addEventListener('pointerdown', (e) => {
+    elemento.setPointerCapture(e.pointerId);
+    posicionar(e);
+    const mover = (ev) => posicionar(ev);
+    const soltar = () => {
+      elemento.removeEventListener('pointermove', mover);
+      elemento.removeEventListener('pointerup', soltar);
+    };
+    elemento.addEventListener('pointermove', mover);
+    elemento.addEventListener('pointerup', soltar);
+  });
+}
+
+// ---------- Login real Supabase + carregamento da configuração ----------
+async function entrarNoPainel() {
+  const status = document.getElementById('loginStatus');
+  if (!supabaseClient) { mostrarToast('Configure a URL e a chave pública do Supabase no HTML.', 'aviso'); return; }
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminSenha').value;
+  if (!email || !password) { status.textContent = 'Informe e-mail e senha.'; return; }
+  status.textContent = 'Verificando acesso...';
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) { status.textContent = error.message; mostrarToast('Não foi possível entrar.', 'erro'); return; }
+  document.getElementById('tela-login').classList.add('oculto');
+  status.textContent = 'Acesso autorizado.';
+  await carregarConfigDaNuvem(data.session.access_token);
+}
+async function carregarConfigDaNuvem(token) {
+  try {
+    const resp = await fetch(API_CONFIG, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
+    const body = await resp.json();
+    if (!resp.ok) throw new Error(body.error || 'Falha ao consultar a configuração.');
+    if (!body.config || !Object.keys(body.config).length) {
+      document.getElementById('tela-colar').classList.remove('oculto');
+      mostrarToast('Banco sem JSON inicial. Importe seu JSON original uma vez.', 'aviso');
+      return;
+    }
+    document.getElementById('entradaJSON').value = JSON.stringify(body.config, null, 4);
+    carregarJSON();
+    mostrarToast('Configuração carregada do Supabase.', 'sucesso');
+  } catch (e) { mostrarToast('Erro ao carregar: ' + e.message, 'erro'); }
+}
+async function publicarNoSupabase(config) {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) throw new Error('Sua sessão expirou. Entre novamente.');
+  const resp = await fetch(API_CONFIG, { method: 'POST', headers: {
+    'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token
+  }, body: JSON.stringify({ config }) });
+  const body = await resp.json();
+  if (!resp.ok) throw new Error(body.error || 'Falha ao publicar.');
+  return body;
+}
+(function calcularDiasOnline() {
+  const inicio = new Date('2023-01-01'); // troque pela data real de lançamento do seu painel
+  const hoje = new Date();
+  const dias = Math.floor((hoje - inicio) / (1000 * 60 * 60 * 24));
+  document.getElementById('diasOnline').innerHTML = `<span class="ponto"></span>Site no ar há ${dias} dias`;
+})();
+
+// ---------- Carregar ----------
+function carregarJSON() {
+  const texto = document.getElementById('entradaJSON').value.trim();
+  if (!texto) { mostrarToast('Cole um JSON antes de continuar.', 'aviso'); return; }
+  try {
+    dados = JSON.parse(texto);
+    if (!Array.isArray(dados.Servers)) dados.Servers = dados.Servers ? [dados.Servers] : [];
+    if (!Array.isArray(dados.Networks)) dados.Networks = dados.Networks ? [dados.Networks] : [];
+    if (!Array.isArray(dados.Udp)) dados.Udp = dados.Udp ? [dados.Udp] : [];
+    preencherCampos();
+    mostrarTela('edicao');
+    fecharSecao();
+    mostrarToast('Configuração carregada com sucesso.', 'sucesso');
+  } catch (erro) {
+    mostrarToast('JSON inválido — verifique se colou certo (' + erro.message + ')', 'erro');
+  }
+}
+
+function preencherCampos() {
+  document.getElementById('versaoTopo').textContent = 'Versão ' + (dados.Version ?? '—');
+  setVal('edt_Version', dados.Version);
+  setVal('edt_PainelConecta5G', dados.PainelConecta5G);
+  setVal('edt_ReleaseNotes', dados.ReleaseNotes);
+  setVal('edt_UrlUpdate', dados.UrlUpdate);
+  setVal('edt_Sms', dados.Sms);
+  setVal('edt_logoonline', dados.logoonline);
+  setVal('edt_fundoonline', dados.fundoonline);
+  setVal('edt_banneRodapeOnline', dados.banneRodapeOnline);
+  setVal('edt_fundoDoLogOnline', dados.fundoDoLogOnline);
+  setVal('edt_EmailFeedback', dados.EmailFeedback);
+  setVal('edt_UrlContato', dados.UrlContato);
+  setVal('edt_UrlTermos', dados.UrlTermos);
+  setVal('edt_ModderLinkWhatsapp', dados.ModderLinkWhatsapp);
+  setVal('edt_ModderLinkTelegram', dados.ModderLinkTelegram);
+  setVal('edt_CheckUser', dados.CheckUser);
+
+  setVal('edt_ModderCorCaixaServ', dados.ModderCorCaixaServ);
+  setVal('edt_ModderCorCaixaPay', dados.ModderCorCaixaPay);
+  setVal('edt_ModderCorCaixaCentral', dados.ModderCorCaixaCentral);
+  setVal('edt_ModderCorCaixaConexao', dados.ModderCorCaixaConexao);
+  setVal('edt_ModderCorCaixaRegistro', dados.ModderCorCaixaRegistro);
+  setVal('edt_ModderCorCaixaFerramentas', dados.ModderCorCaixaFerramentas);
+  setVal('edt_ModderCorCaixaUsuario', dados.ModderCorCaixaUsuario);
+  setVal('edt_ModderCorCaixaSenha', dados.ModderCorCaixaSenha);
+  setVal('edt_ModderCorBotaoIniciar', dados.ModderCorBotaoIniciar);
+  setVal('edt_ModderCorBotaoLog', dados.ModderCorBotaoLog);
+  setVal('edt_ModderCorBotaoConfig', dados.ModderCorBotaoConfig);
+
+  setVal('edt_DnsPrimario', dados.DnsPrimario);
+  setVal('edt_DnsSecundario', dados.DnsSecundario);
+
+  atualizarTodasPreviewsCor();
+  renderizarUdp();
+  renderizarServidores();
+  renderizarRedes();
+}
+
+// ---------- Reordenação (genérica) ----------
+function moverItemArray(array, idx, direcao) {
+  const novoIdx = idx + direcao;
+  if (novoIdx < 0 || novoIdx >= array.length) return;
+  const temp = array[idx];
+  array[idx] = array[novoIdx];
+  array[novoIdx] = temp;
+}
+
+function moverServidor(idx, direcao) {
+  moverItemArray(dados.Servers, idx, direcao);
+  renderizarServidores();
+}
+function moverRede(idx, direcao) {
+  moverItemArray(dados.Networks, idx, direcao);
+  renderizarRedes();
+}
+function moverUdp(idx, direcao) {
+  moverItemArray(dados.Udp, idx, direcao);
+  renderizarUdp();
+}
+
+// ---------- Listas (Udp / Servidores / Redes) ----------
+function renderizarUdp() {
+  const lista = document.getElementById('listaUdp');
+  lista.innerHTML = '';
+  if (!dados.Udp.length) { lista.innerHTML = '<div class="vazio">Nenhuma porta UDP cadastrada</div>'; return; }
+  dados.Udp.forEach((u, idx) => {
+    const div = document.createElement('div');
+    div.className = 'item-lista';
+    div.innerHTML = `
+      <div class="ordem-botoes">
+        <button onclick="moverUdp(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+        <button onclick="moverUdp(${idx}, 1)" ${idx === dados.Udp.length - 1 ? 'disabled' : ''}>▼</button>
+      </div>
+      <div class="info-item">
+        <span class="nome">Porta ${u.Porta ?? ''}</span>
+        <div class="acoes">
+          <button class="acao-editar" onclick="editarUdp(${idx})">✏️ Editar</button>
+          <button class="acao-excluir" onclick="excluirUdp(${idx})">🗑️ Excluir</button>
+        </div>
+      </div>`;
+    lista.appendChild(div);
+  });
+}
+function renderizarServidores() {
+  const lista = document.getElementById('listaServidores');
+  lista.innerHTML = '';
+  if (!dados.Servers.length) { lista.innerHTML = '<div class="vazio">Nenhum servidor cadastrado</div>'; return; }
+  dados.Servers.forEach((s, idx) => {
+    const div = document.createElement('div');
+    div.className = 'item-lista';
+    div.innerHTML = `
+      <div class="ordem-botoes">
+        <button onclick="moverServidor(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+        <button onclick="moverServidor(${idx}, 1)" ${idx === dados.Servers.length - 1 ? 'disabled' : ''}>▼</button>
+      </div>
+      <div class="info-item">
+        <span class="nome">${s.Name || '(sem nome)'}</span>
+        <span class="sub">${s.ServerIP || ''} · ${s.TYPE || ''}</span>
+        <div class="acoes">
+          <button class="acao-editar" onclick="editarServidor(${idx})">✏️ Editar</button>
+          <button class="acao-excluir" onclick="excluirServidor(${idx})">🗑️ Excluir</button>
+        </div>
+      </div>`;
+    lista.appendChild(div);
+  });
+}
+function renderizarRedes() {
+  const lista = document.getElementById('listaRedes');
+  lista.innerHTML = '';
+  if (!dados.Networks.length) { lista.innerHTML = '<div class="vazio">Nenhuma rede cadastrada</div>'; return; }
+  dados.Networks.forEach((rede, idx) => {
+    const div = document.createElement('div');
+    div.className = 'item-lista';
+    div.innerHTML = `
+      <div class="ordem-botoes">
+        <button onclick="moverRede(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+        <button onclick="moverRede(${idx}, 1)" ${idx === dados.Networks.length - 1 ? 'disabled' : ''}>▼</button>
+      </div>
+      <div class="info-item">
+        <span class="nome">${rede.Name || '(sem nome)'}</span>
+        <span class="sub">${rede.FLAG || ''} · ${rede.Info || ''}</span>
+        <div class="acoes">
+          <button class="acao-editar" onclick="editarRede(${idx})">✏️ Editar</button>
+          <button class="acao-excluir" onclick="excluirRede(${idx})">🗑️ Excluir</button>
+        </div>
+      </div>`;
+    lista.appendChild(div);
+  });
+}
+
+// ---------- Gerar JSON final ----------
+function gerarJSON() {
+  dados.Version = numVal('edt_Version');
+  dados.PainelConecta5G = val('edt_PainelConecta5G');
+  dados.ReleaseNotes = val('edt_ReleaseNotes');
+  dados.UrlUpdate = val('edt_UrlUpdate');
+  dados.Sms = val('edt_Sms');
+  dados.logoonline = val('edt_logoonline');
+  dados.fundoonline = val('edt_fundoonline');
+  dados.banneRodapeOnline = val('edt_banneRodapeOnline');
+  dados.fundoDoLogOnline = val('edt_fundoDoLogOnline');
+  dados.EmailFeedback = val('edt_EmailFeedback');
+  dados.UrlContato = val('edt_UrlContato');
+  dados.UrlTermos = val('edt_UrlTermos');
+  dados.ModderLinkWhatsapp = val('edt_ModderLinkWhatsapp');
+  dados.ModderLinkTelegram = val('edt_ModderLinkTelegram');
+  dados.CheckUser = val('edt_CheckUser');
+
+  dados.ModderCorCaixaServ = corVal('edt_ModderCorCaixaServ');
+  dados.ModderCorCaixaPay = corVal('edt_ModderCorCaixaPay');
+  dados.ModderCorCaixaCentral = corVal('edt_ModderCorCaixaCentral');
+  dados.ModderCorCaixaConexao = corVal('edt_ModderCorCaixaConexao');
+  dados.ModderCorCaixaRegistro = corVal('edt_ModderCorCaixaRegistro');
+  dados.ModderCorCaixaFerramentas = corVal('edt_ModderCorCaixaFerramentas');
+  dados.ModderCorCaixaUsuario = corVal('edt_ModderCorCaixaUsuario');
+  dados.ModderCorCaixaSenha = corVal('edt_ModderCorCaixaSenha');
+  dados.ModderCorBotaoIniciar = corVal('edt_ModderCorBotaoIniciar');
+  dados.ModderCorBotaoLog = corVal('edt_ModderCorBotaoLog');
+  dados.ModderCorBotaoConfig = corVal('edt_ModderCorBotaoConfig');
+
+  dados.DnsPrimario = val('edt_DnsPrimario');
+  dados.DnsSecundario = val('edt_DnsSecundario');
+  // Servers, Udp e Networks já ficam atualizados nos próprios arrays (dados.Servers / dados.Udp / dados.Networks)
+  // A ordem desses arrays é a ordem que você definiu com as setinhas ▲▼, e essa ordem é preservada no JSON final.
+
+  const jsonFinal = JSON.stringify(dados, null, 4);
+  document.getElementById('saidaJSON').value = jsonFinal;
+  publicarNoSupabase(dados).then((retorno) => {
+    mostrarTela('resultado');
+    mostrarToast('Publicado no Supabase! Versão ' + (retorno.version ?? 'atualizada') + '.', 'sucesso');
+  }).catch((erro) => {
+    mostrarTela('resultado');
+    mostrarToast('JSON gerado, mas não publicado: ' + erro.message, 'erro');
+  });
+}
+
+// ---------- Auxiliares ----------
+function val(id) { return document.getElementById(id)?.value || ''; }
+function numVal(id) { return Number(document.getElementById(id)?.value) || 0; }
+function talvezNumero(v) {
+  if (v === '' || v === null || v === undefined) return v;
+  return isNaN(Number(v)) ? v : Number(v);
+}
+function setVal(id, v) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = (v === null || v === undefined) ? '' : v;
+}
+function corVal(id) { const v = val(id); return v === '' ? false : v; }
+
+function mostrarTela(nome) {
+  document.getElementById('tela-colar').classList.toggle('oculto', nome !== 'colar');
+  document.getElementById('tela-edicao').classList.toggle('oculto', nome !== 'edicao');
+  document.getElementById('tela-resultado').classList.toggle('oculto', nome !== 'resultado');
+}
+function voltarParaColar() { mostrarTela('colar'); }
+function voltarEditar() { mostrarTela('edicao'); fecharSecao(); }
+function voltarInicio() {
+  dados = null;
+  document.getElementById('entradaJSON').value = '';
+  mostrarTela('colar');
+}
+function copiarSaida() {
+  const campo = document.getElementById('saidaJSON');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(campo.value).then(
+      () => mostrarToast('Copiado! Agora é só colar no seu app.', 'sucesso'),
+      () => { campo.select(); document.execCommand('copy'); mostrarToast('Copiado!', 'sucesso'); }
+    );
+  } else {
+    campo.select();
+    document.execCommand('copy');
+    mostrarToast('Copiado!', 'sucesso');
+  }
+}
+function fecharModal(id) { document.getElementById(id).style.display = 'none'; }
+
+// ---------- Notificações (toast) ----------
+const ICONES_TOAST = {
+  sucesso: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  erro: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  aviso: '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>'
+};
+function mostrarToast(mensagem, tipo) {
+  tipo = tipo || 'sucesso';
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + tipo;
+  toast.innerHTML = `<span class="toast-icone">${ICONES_TOAST[tipo] || ICONES_TOAST.sucesso}</span><span>${mensagem}</span>`;
+  container.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add('mostrar'));
+  setTimeout(() => {
+    toast.classList.remove('mostrar');
+    setTimeout(() => toast.remove(), 250);
+  }, 2800);
+}
+
+// ---------- Confirmação customizada (substitui o confirm() nativo) ----------
+let _acaoConfirmar = null;
+function confirmarAcao(mensagem, callback) {
+  document.getElementById('mensagemConfirmar').textContent = mensagem;
+  _acaoConfirmar = callback;
+  document.getElementById('modalConfirmar').style.display = 'block';
+}
+function executarConfirmacao() {
+  fecharModal('modalConfirmar');
+  const acao = _acaoConfirmar;
+  _acaoConfirmar = null;
+  if (acao) acao();
+}
+
+// ---------- Modal de Rede: listas (Payload separado por @@@ · SNI / TlsIP / ProxyIP separados por #) ----------
+const IC_LAPIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const IC_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const IC_LIXO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+
+const listasRede = { payload: [], sni: [], tlsip: [], proxyip: [] };
+const CAMPOS_CHIPS = { sni: 'modal_SNI', tlsip: 'modal_TlsIP', proxyip: 'modal_ProxyIP' };
+let payloadAberta = -1;
+
+function dividirTexto(txt, sep) { return txt ? String(txt).split(sep) : []; }
+
+// Lê os campos escondidos (formato do JSON) e monta as listas na tela
+function carregarListasRede() {
+  listasRede.payload = dividirTexto(val('modal_Payload'), '@@@');
+  payloadAberta = -1;
+  Object.keys(CAMPOS_CHIPS).forEach(k => {
+    listasRede[k] = dividirTexto(val(CAMPOS_CHIPS[k]), '#').map(x => x.trim()).filter(Boolean);
+    setVal('in_' + k, '');
+    renderChips(k);
+  });
+  renderPayloads();
+}
+
+// Junta as listas de volta no formato do JSON (1@@@2@@@3  e  a#b#c)
+function sincronizarListasRede() {
+  Object.keys(CAMPOS_CHIPS).forEach(k => {
+    chipAdicionar(k); // não perde o que ficou digitado e não foi confirmado com +
+    setVal(CAMPOS_CHIPS[k], listasRede[k].join('#'));
+  });
+  setVal('modal_Payload', listasRede.payload.filter(p => p.trim() !== '').join('@@@'));
+}
+
+// ----- chips -----
+function chipTecla(ev, k) {
+  if (ev.key === 'Enter') { ev.preventDefault(); chipAdicionar(k); }
+}
+function chipAdicionar(k) {
+  const novos = val('in_' + k).split('#').map(x => x.trim()).filter(Boolean);
+  if (!novos.length) return;
+  listasRede[k].push(...novos);
+  setVal('in_' + k, '');
+  renderChips(k);
+}
+function chipEditar(k, i) {
+  chipAdicionar(k);
+  const [v] = listasRede[k].splice(i, 1);
+  setVal('in_' + k, v);
+  renderChips(k);
+  document.getElementById('in_' + k).focus();
+}
+function chipRemover(k, i) {
+  listasRede[k].splice(i, 1);
+  renderChips(k);
+}
+function renderChips(k) {
+  const box = document.getElementById('chips_' + k);
+  box.innerHTML = '';
+  listasRede[k].forEach((v, i) => {
+    const chip = document.createElement('span'); chip.className = 'chip';
+    const t = document.createElement('span'); t.className = 'chip-texto'; t.textContent = v; t.title = v;
+    const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'chip-btn';
+    ed.setAttribute('aria-label', 'Editar ' + v); ed.innerHTML = IC_LAPIS; ed.onclick = () => chipEditar(k, i);
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'chip-btn';
+    rm.setAttribute('aria-label', 'Remover ' + v); rm.innerHTML = IC_X; rm.onclick = () => chipRemover(k, i);
+    chip.append(t, ed, rm);
+    box.appendChild(chip);
+  });
+  box.classList.toggle('oculto', listasRede[k].length === 0);
+}
+
+// ----- variações de payload -----
+function textoContagem(n) { return n + (n === 1 ? ' caractere' : ' caracteres'); }
+function textoPrevia(t) { const r = t.replace(/\s+/g, ' ').trim(); return r === '' ? 'Vazia' : r; }
+function renderPayloads() {
+  const box = document.getElementById('listaPayloads');
+  box.innerHTML = '';
+  if (!listasRede.payload.length) {
+    const v = document.createElement('div'); v.className = 'vazio';
+    v.textContent = 'Nenhuma payload ainda. Toque em "Adicionar outra payload".';
+    box.appendChild(v);
+    return;
+  }
+  listasRede.payload.forEach((texto, i) => {
+    const item = document.createElement('div');
+    item.className = 'var-item' + (payloadAberta === i ? ' aberta' : '');
+
+    const linha = document.createElement('div'); linha.className = 'var-linha';
+    linha.onclick = () => alternarPayload(i);
+    const info = document.createElement('div'); info.className = 'var-info';
+    const nome = document.createElement('div'); nome.className = 'var-nome';
+    nome.textContent = 'Variação ' + String(i + 1).padStart(2, '0');
+    const cont = document.createElement('span'); cont.className = 'var-cont'; cont.textContent = textoContagem(texto.length);
+    nome.appendChild(cont);
+    const previa = document.createElement('div'); previa.className = 'var-previa'; previa.textContent = textoPrevia(texto);
+    info.append(nome, previa);
+
+    const bEd = document.createElement('button'); bEd.type = 'button'; bEd.className = 'var-btn';
+    bEd.setAttribute('aria-label', 'Editar variação ' + (i + 1)); bEd.innerHTML = IC_LAPIS;
+    bEd.onclick = (e) => { e.stopPropagation(); alternarPayload(i); };
+    const bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'var-btn perigo';
+    bDel.setAttribute('aria-label', 'Excluir variação ' + (i + 1)); bDel.innerHTML = IC_LIXO;
+    bDel.onclick = (e) => { e.stopPropagation(); excluirPayload(i); };
+    linha.append(info, bEd, bDel);
+
+    const ta = document.createElement('textarea'); ta.className = 'var-texto';
+    ta.value = texto; ta.placeholder = 'Escreva a payload aqui...';
+    ta.oninput = () => {
+      listasRede.payload[i] = ta.value;
+      cont.textContent = textoContagem(ta.value.length);
+      previa.textContent = textoPrevia(ta.value);
+    };
+
+    item.append(linha, ta);
+    box.appendChild(item);
+  });
+}
+function alternarPayload(i) {
+  payloadAberta = (payloadAberta === i) ? -1 : i;
+  renderPayloads();
+}
+function adicionarPayload() {
+  listasRede.payload.push('');
+  payloadAberta = listasRede.payload.length - 1;
+  renderPayloads();
+  const areas = document.querySelectorAll('#listaPayloads .var-texto');
+  const ultima = areas[areas.length - 1];
+  if (ultima) ultima.focus();
+}
+function excluirPayload(i) {
+  const remover = () => {
+    listasRede.payload.splice(i, 1);
+    if (payloadAberta === i) payloadAberta = -1; else if (payloadAberta > i) payloadAberta--;
+    renderPayloads();
+  };
+  if (listasRede.payload[i].trim() === '') remover();
+  else confirmarAcao('Excluir esta variação de payload?', remover);
+}
+
+// ---------- Modal: Redes ----------
+function adicionarRede() {
+  idxRede = -1;
+  document.getElementById('tituloModalRede').textContent = 'Adicionar Rede';
+  limparModalRede();
+  carregarListasRede();
+  document.getElementById('modalRede').style.display = 'block';
+}
+function editarRede(idx) {
+  idxRede = idx;
+  const r = dados.Networks[idx];
+  document.getElementById('tituloModalRede').textContent = 'Editar Rede';
+  setVal('modal_Nome', r.Name); setVal('modal_Flag', r.FLAG || '');
+  setVal('modal_Payload', r.Payload); setVal('modal_SNI', r.SNI);
+  setVal('modal_TlsIP', r.TlsIP); setVal('modal_ProxyIP', r.ProxyIP);
+  setVal('modal_ProxyPort', r.ProxyPort); setVal('modal_Info', r.Info || 'Tlsws');
+  setVal('modal_SlowChave', r.SlowChave); setVal('modal_SlowNs', r.SlowNameServer); setVal('modal_SlowDns', r.SlowDns);
+  carregarListasRede();
+  document.getElementById('modalRede').style.display = 'block';
+}
+function excluirRede(idx) {
+  confirmarAcao('Excluir esta rede? Essa ação não pode ser desfeita.', () => {
+    dados.Networks.splice(idx, 1); renderizarRedes(); mostrarToast('Rede excluída.', 'sucesso');
+  });
+}
+function limparModalRede() {
+  ['modal_Nome','modal_Flag','modal_Payload','modal_SNI','modal_TlsIP','modal_ProxyIP','modal_ProxyPort','modal_SlowChave','modal_SlowNs','modal_SlowDns'].forEach(id => setVal(id, ''));
+  setVal('modal_Info', 'Tlsws');
+}
+function salvarModalRede() {
+  sincronizarListasRede();
+  const rede = {
+    Name: val('modal_Nome'), FLAG: val('modal_Flag'), Payload: val('modal_Payload'),
+    SNI: val('modal_SNI'), TlsIP: val('modal_TlsIP'), ProxyIP: val('modal_ProxyIP'),
+    ProxyPort: talvezNumero(val('modal_ProxyPort')), Info: val('modal_Info'),
+    SlowChave: val('modal_SlowChave'), SlowNameServer: val('modal_SlowNs'), SlowDns: val('modal_SlowDns')
+  };
+  if (idxRede === -1) dados.Networks.push(rede); else dados.Networks[idxRede] = rede;
+  fecharModal('modalRede'); renderizarRedes();
+  mostrarToast(idxRede === -1 ? 'Rede adicionada.' : 'Rede atualizada.', 'sucesso');
+}
+
+// ---------- Modal: Servidores ----------
+function adicionarServidor() {
+  idxServidor = -1;
+  document.getElementById('tituloModalServidor').textContent = 'Adicionar Servidor';
+  ['modal_Srv_Name','modal_Srv_Flag','modal_Srv_IP','modal_Srv_CheckUser','modal_Srv_Port','modal_Srv_SSLPort','modal_Srv_User','modal_Srv_Pass'].forEach(id => setVal(id, ''));
+  setVal('modal_Srv_Type', 'free');
+  document.getElementById('modalServidor').style.display = 'block';
+}
+function editarServidor(idx) {
+  idxServidor = idx;
+  const s = dados.Servers[idx];
+  document.getElementById('tituloModalServidor').textContent = 'Editar Servidor';
+  setVal('modal_Srv_Name', s.Name); setVal('modal_Srv_Type', s.TYPE || 'free');
+  setVal('modal_Srv_Flag', s.FLAG); setVal('modal_Srv_IP', s.ServerIP);
+  setVal('modal_Srv_CheckUser', s.CheckUser); setVal('modal_Srv_Port', s.ServerPort);
+  setVal('modal_Srv_SSLPort', s.SSLPort); setVal('modal_Srv_User', s.USER); setVal('modal_Srv_Pass', s.PASS);
+  document.getElementById('modalServidor').style.display = 'block';
+}
+function excluirServidor(idx) {
+  confirmarAcao('Excluir este servidor? Essa ação não pode ser desfeita.', () => {
+    dados.Servers.splice(idx, 1); renderizarServidores(); mostrarToast('Servidor excluído.', 'sucesso');
+  });
+}
+function salvarModalServidor() {
+  const srv = {
+    Name: val('modal_Srv_Name'), TYPE: val('modal_Srv_Type'), FLAG: val('modal_Srv_Flag'),
+    ServerIP: val('modal_Srv_IP'), CheckUser: val('modal_Srv_CheckUser'),
+    ServerPort: talvezNumero(val('modal_Srv_Port')), SSLPort: talvezNumero(val('modal_Srv_SSLPort')),
+    USER: val('modal_Srv_User'), PASS: val('modal_Srv_Pass')
+  };
+  if (idxServidor === -1) dados.Servers.push(srv); else dados.Servers[idxServidor] = srv;
+  fecharModal('modalServidor'); renderizarServidores();
+  mostrarToast(idxServidor === -1 ? 'Servidor adicionado.' : 'Servidor atualizado.', 'sucesso');
+}
+
+// ---------- Modal: UDP ----------
+function adicionarUdp() {
+  idxUdp = -1;
+  document.getElementById('tituloModalUdp').textContent = 'Adicionar Porta UDP';
+  setVal('modal_Udp_Porta', '');
+  document.getElementById('modalUdp').style.display = 'block';
+}
+function editarUdp(idx) {
+  idxUdp = idx;
+  document.getElementById('tituloModalUdp').textContent = 'Editar Porta UDP';
+  setVal('modal_Udp_Porta', dados.Udp[idx].Porta);
+  document.getElementById('modalUdp').style.display = 'block';
+}
+function excluirUdp(idx) {
+  confirmarAcao('Excluir esta porta UDP? Essa ação não pode ser desfeita.', () => {
+    dados.Udp.splice(idx, 1); renderizarUdp(); mostrarToast('Porta excluída.', 'sucesso');
+  });
+}
+function salvarModalUdp() {
+  const item = { Porta: talvezNumero(val('modal_Udp_Porta')) };
+  if (idxUdp === -1) dados.Udp.push(item); else dados.Udp[idxUdp] = item;
+  fecharModal('modalUdp'); renderizarUdp();
+  mostrarToast(idxUdp === -1 ? 'Porta adicionada.' : 'Porta atualizada.', 'sucesso');
+}
+
+// Monta a paleta de cores assim que a página carrega
+renderizarPaletasCores();
+renderizarPresetsSeletorCor();
+configurarArrastoCor(document.getElementById('corSvCaixa'), (x, y) => {
+  corSat = x * 100; corBrilho = (1 - y) * 100; atualizarUiSeletor();
+});
+configurarArrastoCor(document.getElementById('corSliderHue'), (x) => {
+  corHue = x * 360; atualizarUiSeletor();
+});
+configurarArrastoCor(document.getElementById('corSliderAlpha'), (x) => {
+  corAlphaAtual = Math.round(x * 255); atualizarUiSeletor();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+DROPNET 5G + SUPABASE — PACOTE INICIAL
+
+O QUE JÁ ESTÁ PREPARADO
+- index.html preserva o editor e as seções originais.
+- Login real pelo Supabase Auth.
+- Carrega a configuração do banco depois do login.
+- Ao tocar em Gerar JSON, tenta publicar automaticamente no endpoint.
+- Edge Function dropnet-config: GET público para o app receber o JSON puro; POST protegido por login e lista de e-mails administradores.
+
+AINDA PRECISA CONFIGURAR (NÃO É SÓ PUBLICAR O HTML)
+1. No index.html, substituir:
+   COLE_AQUI_A_URL_DO_PROJETO
+   COLE_AQUI_A_CHAVE_ANON_PUBLIC
+   Use Project URL e anon/public key em Supabase > Project Settings > API. NUNCA use service_role no HTML.
+2. Criar o usuário administrador em Supabase > Authentication > Users (ou habilitar cadastro e depois desabilitar).
+3. Deploy da Edge Function:
+   supabase functions deploy dropnet-config
+4. Em Edge Functions > Secrets, configurar ADMIN_EMAILS com o e-mail exato do administrador. SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY são fornecidos pelo ambiente Supabase; não colocar a service role no navegador.
+5. Testar primeiro o endpoint GET e o login.
+6. Importar o JSON REAL atual do aplicativo uma vez. O ZIP recebido contém somente index.html, não contém o JSON real. Sem esse JSON não se deve inventar campos ou estrutura.
+
+URL DA API PARA O APLICATIVO
+https://SEU-PROJETO.supabase.co/functions/v1/dropnet-config
+
+IMPORTANTE
+O app precisa conseguir buscar essa URL (HTTP GET) e aceitar o JSON no mesmo formato atual. O HTML fornecido não contém a configuração real; portanto, a primeira carga depende do JSON original que o usuário deve fornecer. A API GET retorna o conteúdo do campo config como JSON puro. O histórico é salvo pela função SQL dropnet_update_config já criada no banco.
