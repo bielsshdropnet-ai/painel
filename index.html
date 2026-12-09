@@ -776,8 +776,8 @@ input, select { font-size: 16px; } /* evita zoom automático no iOS ao focar */
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // PREENCHA estes dois dados em Configurações do projeto > API. Nunca coloque a service_role aqui.
-const SUPABASE_URL = 'COLE_AQUI_A_URL_DO_PROJETO';
-const SUPABASE_ANON_KEY = 'COLE_AQUI_A_CHAVE_ANON_PUBLIC';
+const SUPABASE_URL = 'https://bclxmnxycbfearvnltuj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_E2UyFt56tKm6q6ekaUl4SA_5BU56zyu';
 const supabaseClient = (SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('COLE_AQUI'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const API_CONFIG = SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/dropnet-config';
