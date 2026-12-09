@@ -780,7 +780,7 @@ const SUPABASE_URL = 'https://bclxmnxycbfearvnltuj.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_E2UyFt56tKm6q6ekaUl4SA_5BU56zyu';
 const supabaseClient = (SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('COLE_AQUI'))
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-const API_CONFIG = SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/dropnet-config';
+const API_CONFIG = SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/hyper-task';
 let dados = null;
 let idxRede = -1;
 let idxServidor = -1;
