@@ -436,18 +436,7 @@ input, select { font-size: 16px; } /* evita zoom automático no iOS ao focar */
     </div>
   </div>
 
-  <!-- TELA 1 — COLAR O JSON -->
-  <div class="card oculto" id="tela-colar">
-    <div class="topo">
-      <h1>Editor de config<br>DROPNET 5G</h1>
-      <span class="pilula">Cole, edite e gere de novo</span>
-    </div>
-    <div class="aviso">Cole o JSON do seu app abaixo e toque em Carregar para editar cada campo.</div>
-    <label>JSON de entrada</label>
-    <textarea id="entradaJSON" placeholder="Cole o JSON aqui..."></textarea>
-    <button class="btn btn-azul btn-largo" style="width:100%;" onclick="carregarJSON()">✅ Carregar e Editar</button>
-    <button class="btn btn-largo" style="width:100%;margin-top:10px;" onclick="comecarDoZero()">🆕 Começar do zero (sem colar JSON)</button>
-  </div>
+  <textarea id="entradaJSON" class="oculto" aria-hidden="true"></textarea>
 
   <!-- TELA 2 — EDITAR TUDO (menu de botões grandes) -->
   <div id="tela-edicao" class="oculto">
@@ -475,7 +464,7 @@ input, select { font-size: 16px; } /* evita zoom automático no iOS ao focar */
           <button class="btn-menu btn-menu-gerar" onclick="gerarJSON()"><span class="icone-menu"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></span>Gerar JSON</button>
         </div>
         <div class="rodape-botoes">
-          <button class="btn btn-neutro" style="width:100%;" onclick="voltarParaColar()">⬅️ Voltar pro início</button>
+          <button class="btn btn-neutro" style="width:100%;" onclick="sair()">🚪 Sair do painel</button>
         </div>
       </div>
 
@@ -619,9 +608,9 @@ input, select { font-size: 16px; } /* evita zoom automático no iOS ao focar */
       </div>
       <textarea id="saidaJSON" readonly style="min-height: 220px;"></textarea>
       <div class="grade-botoes">
-        <button class="btn btn-sucesso btn-largo" onclick="copiarSaida()">📋 Copiar JSON (opcional)</button>
+        <button class="btn btn-sucesso btn-largo" onclick="copiarLinkApp()">📋 Copiar link do app</button>
         <button class="btn btn-roxo" onclick="voltarEditar()">✏️ Editar de Novo</button>
-        <button class="btn btn-perigo" onclick="voltarInicio()">🔄 Carregar Outro</button>
+        <button class="btn btn-perigo" onclick="sair()">🚪 Sair do painel</button>
       </div>
     </div>
   </div>
@@ -1001,15 +990,14 @@ async function carregarConfigDaNuvem(token) {
 const config = body.config ?? body;
 
 if (!config || typeof config !== 'object' || !Object.keys(config).length) {
-  document.getElementById('tela-colar').classList.remove('oculto');
-  mostrarToast('Banco sem JSON inicial. Importe seu JSON original uma vez.', 'aviso');
+  iniciarConfigPadrao();
   return true;
 }
 
 document.getElementById('entradaJSON').value = JSON.stringify(config, null, 4);
 
-    carregarJSON();
-    mostrarToast('Configuração carregada do Supabase.', 'sucesso');
+    carregarJSON(true);
+    mostrarToast('Configuração carregada.', 'sucesso');
     return true;
   } catch (e) { mostrarToast('Erro ao carregar: ' + e.message, 'erro'); return false; }
 }
@@ -1038,14 +1026,48 @@ function copiarLinkApp() {
   try { navigator.clipboard.writeText(API_CONFIG); } catch (_) { document.execCommand('copy'); }
   mostrarToast('Link copiado!', 'sucesso');
 }
-function comecarDoZero() {
-  document.getElementById('entradaJSON').value = JSON.stringify({ Version: '1', Servers: [], Networks: [], Udp: [] }, null, 4);
-  carregarJSON();
+const CONFIG_PADRAO = {
+  Version: '1.0.0',
+  PainelConecta5G: '',
+  ReleaseNotes: 'Primeira versão.',
+  UrlUpdate: '',
+  Sms: '',
+  logoonline: '',
+  fundoonline: '',
+  banneRodapeOnline: '',
+  fundoDoLogOnline: '',
+  EmailFeedback: '',
+  UrlContato: '',
+  UrlTermos: '',
+  ModderLinkWhatsapp: '',
+  ModderLinkTelegram: '',
+  CheckUser: '',
+  ModderCorCaixaCentral: '#1A1F35',
+  ModderCorCaixaConexao: '#2563EB',
+  ModderCorCaixaServ: '#232842',
+  ModderCorCaixaPay: '#232842',
+  ModderCorCaixaRegistro: '#232842',
+  ModderCorCaixaFerramentas: '#232842',
+  ModderCorCaixaUsuario: '#232842',
+  ModderCorCaixaSenha: '#232842',
+  ModderCorBotaoIniciar: '#22C55E',
+  ModderCorBotaoLog: '#3B82F6',
+  ModderCorBotaoConfig: '#6B7280',
+  DnsPrimario: '1.1.1.1',
+  DnsSecundario: '8.8.8.8',
+  Udp: [],
+  Servers: [],
+  Networks: []
+};
+function iniciarConfigPadrao() {
+  document.getElementById('entradaJSON').value = JSON.stringify(CONFIG_PADRAO, null, 4);
+  carregarJSON(true);
+  mostrarToast('Configuração inicial criada. Preencha e toque em Gerar JSON para publicar.', 'aviso');
 }
 document.addEventListener('DOMContentLoaded', () => { const l = document.getElementById('linkApp'); if (l) l.value = API_CONFIG; });
 
 // ---------- Carregar ----------
-function carregarJSON() {
+function carregarJSON(silencioso) {
   const texto = document.getElementById('entradaJSON').value.trim();
   if (!texto) { mostrarToast('Cole um JSON antes de continuar.', 'aviso'); return; }
   try {
@@ -1056,9 +1078,9 @@ function carregarJSON() {
     preencherCampos();
     mostrarTela('edicao');
     fecharSecao();
-    mostrarToast('Configuração carregada com sucesso.', 'sucesso');
+    if (!silencioso) mostrarToast('Configuração carregada com sucesso.', 'sucesso');
   } catch (erro) {
-    mostrarToast('JSON inválido — verifique se colou certo (' + erro.message + ')', 'erro');
+    mostrarToast('Configuração inválida (' + erro.message + ')', 'erro');
   }
 }
 
@@ -1254,16 +1276,18 @@ function setVal(id, v) {
 function corVal(id) { const v = val(id); return v === '' ? false : v; }
 
 function mostrarTela(nome) {
-  document.getElementById('tela-colar').classList.toggle('oculto', nome !== 'colar');
   document.getElementById('tela-edicao').classList.toggle('oculto', nome !== 'edicao');
   document.getElementById('tela-resultado').classList.toggle('oculto', nome !== 'resultado');
 }
-function voltarParaColar() { mostrarTela('colar'); }
 function voltarEditar() { mostrarTela('edicao'); fecharSecao(); }
-function voltarInicio() {
+async function sair() {
+  try { if (supabaseClient) await supabaseClient.auth.signOut(); } catch (_) {}
   dados = null;
-  document.getElementById('entradaJSON').value = '';
-  mostrarTela('colar');
+  document.getElementById('adminSenha').value = '';
+  document.getElementById('loginStatus').textContent = 'Você saiu. Entre com sua conta de administrador.';
+  document.getElementById('tela-edicao').classList.add('oculto');
+  document.getElementById('tela-resultado').classList.add('oculto');
+  document.getElementById('tela-login').classList.remove('oculto');
 }
 function copiarSaida() {
   const campo = document.getElementById('saidaJSON');
