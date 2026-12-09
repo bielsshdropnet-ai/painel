@@ -446,6 +446,7 @@ input, select { font-size: 16px; } /* evita zoom automático no iOS ao focar */
     <label>JSON de entrada</label>
     <textarea id="entradaJSON" placeholder="Cole o JSON aqui..."></textarea>
     <button class="btn btn-azul btn-largo" style="width:100%;" onclick="carregarJSON()">✅ Carregar e Editar</button>
+    <button class="btn btn-largo" style="width:100%;margin-top:10px;" onclick="comecarDoZero()">🆕 Começar do zero (sem colar JSON)</button>
   </div>
 
   <!-- TELA 2 — EDITAR TUDO (menu de botões grandes) -->
@@ -454,6 +455,12 @@ input, select { font-size: 16px; } /* evita zoom automático no iOS ao focar */
       <div class="topo">
         <h1>Painel de edição</h1>
         <span class="pilula" id="versaoTopo">Versão —</span>
+      </div>
+
+      <div class="aviso" style="word-break:break-all;">
+        🔗 Link para colocar no app:<br>
+        <input id="linkApp" readonly style="width:100%;margin:6px 0;" onclick="this.select()">
+        <button type="button" class="btn btn-azul" style="width:100%;" onclick="copiarLinkApp()">Copiar link</button>
       </div>
 
       <!-- MENU PRINCIPAL: cada botão abre uma seção -->
@@ -1022,6 +1029,20 @@ async function publicarNoSupabase(config) {
   const dias = Math.floor((hoje - inicio) / (1000 * 60 * 60 * 24));
   document.getElementById('diasOnline').innerHTML = `<span class="ponto"></span>Site no ar há ${dias} dias`;
 })();
+
+// ---------- Link do app e começar do zero ----------
+function copiarLinkApp() {
+  const el = document.getElementById('linkApp');
+  el.value = API_CONFIG;
+  el.select();
+  try { navigator.clipboard.writeText(API_CONFIG); } catch (_) { document.execCommand('copy'); }
+  mostrarToast('Link copiado!', 'sucesso');
+}
+function comecarDoZero() {
+  document.getElementById('entradaJSON').value = JSON.stringify({ Version: '1', Servers: [], Networks: [], Udp: [] }, null, 4);
+  carregarJSON();
+}
+document.addEventListener('DOMContentLoaded', () => { const l = document.getElementById('linkApp'); if (l) l.value = API_CONFIG; });
 
 // ---------- Carregar ----------
 function carregarJSON() {
