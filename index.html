@@ -979,29 +979,32 @@ async function entrarNoPainel() {
   status.textContent = 'Verificando acesso...';
   const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
   if (error) { status.textContent = error.message; mostrarToast('Não foi possível entrar.', 'erro'); return; }
-  document.getElementById('tela-login').classList.add('oculto');
-  status.textContent = 'Acesso autorizado.';
-  await carregarConfigDaNuvem(data.session.access_token);
+  status.textContent = 'Acesso autorizado. Carregando configuração...';
+  const ok = await carregarConfigDaNuvem(data.session.access_token);
+  if (ok) document.getElementById('tela-login').classList.add('oculto');
+  else status.textContent = 'Login OK, mas falhou ao carregar a configuração (veja o aviso vermelho).';
 }
 async function carregarConfigDaNuvem(token) {
   try {
-    const resp = await fetch(API_CONFIG, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
-    const body = await resp.json();
-    if (!resp.ok) throw new Error(body.error || 'Falha ao consultar a configuração.');
+    const resp = await fetch(API_CONFIG, { headers: Object.assign({ apikey: SUPABASE_ANON_KEY }, token ? { Authorization: 'Bearer ' + token } : {}) });
+    const txt = await resp.text();
+    let body; try { body = JSON.parse(txt); } catch (_) { body = { error: txt.slice(0, 200) }; }
+    if (!resp.ok) throw new Error('HTTP ' + resp.status + ' — ' + (body.error || body.message || 'Falha ao consultar a configuração.'));
     
 const config = body.config ?? body;
 
 if (!config || typeof config !== 'object' || !Object.keys(config).length) {
   document.getElementById('tela-colar').classList.remove('oculto');
   mostrarToast('Banco sem JSON inicial. Importe seu JSON original uma vez.', 'aviso');
-  return;
+  return true;
 }
 
 document.getElementById('entradaJSON').value = JSON.stringify(config, null, 4);
 
     carregarJSON();
     mostrarToast('Configuração carregada do Supabase.', 'sucesso');
-  } catch (e) { mostrarToast('Erro ao carregar: ' + e.message, 'erro'); }
+    return true;
+  } catch (e) { mostrarToast('Erro ao carregar: ' + e.message, 'erro'); return false; }
 }
 async function publicarNoSupabase(config) {
   const { data: { session } } = await supabaseClient.auth.getSession();
