@@ -988,12 +988,17 @@ async function carregarConfigDaNuvem(token) {
     const resp = await fetch(API_CONFIG, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
     const body = await resp.json();
     if (!resp.ok) throw new Error(body.error || 'Falha ao consultar a configuração.');
-    if (!body.config || !Object.keys(body.config).length) {
-      document.getElementById('tela-colar').classList.remove('oculto');
-      mostrarToast('Banco sem JSON inicial. Importe seu JSON original uma vez.', 'aviso');
-      return;
-    }
-    document.getElementById('entradaJSON').value = JSON.stringify(body.config, null, 4);
+    
+const config = body.config ?? body;
+
+if (!config || typeof config !== 'object' || !Object.keys(config).length) {
+  document.getElementById('tela-colar').classList.remove('oculto');
+  mostrarToast('Banco sem JSON inicial. Importe seu JSON original uma vez.', 'aviso');
+  return;
+}
+
+document.getElementById('entradaJSON').value = JSON.stringify(config, null, 4);
+
     carregarJSON();
     mostrarToast('Configuração carregada do Supabase.', 'sucesso');
   } catch (e) { mostrarToast('Erro ao carregar: ' + e.message, 'erro'); }
